@@ -15,11 +15,12 @@ pub struct ReadingPosition {
 
 /// Tracks how much of the page was read and which chapter is under the reading line.
 /// Consumers re-render only when one of the two values changes.
+/// `locale` triggers a new measurement, because translated text changes the page height.
 #[hook]
-pub fn use_reading_position() -> ReadingPosition {
+pub fn use_reading_position(locale: &str) -> ReadingPosition {
     let position = use_state_eq(ReadingPosition::default);
 
-    use_effect_with((), {
+    use_effect_with(locale.to_string(), {
         let position = position.setter();
         move |_| {
             let window = web_sys::window();

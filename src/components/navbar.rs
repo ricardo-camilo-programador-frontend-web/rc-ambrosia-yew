@@ -10,7 +10,7 @@ use crate::i18n::{use_i18n, LANGUAGES};
 #[function_component(Navbar)]
 pub fn navbar() -> Html {
     let i18n = use_i18n();
-    let position = use_reading_position();
+    let position = use_reading_position(&i18n.locale);
     let menu_open = use_state_eq(|| false);
 
     let toggle = {
