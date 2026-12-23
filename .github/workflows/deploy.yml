@@ -19,16 +19,20 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Install Trunk
-        uses: jetli/trunk-action@v0.5.0
+      - name: Install wasm-bindgen-cli
+        run: cargo install wasm-bindgen-cli --version 0.2.127 --locked
 
+      # Same script as CI: Trunk's bundled wasm-opt rejects the output of current Rust.
       - name: Build
-        run: trunk build --release
+        run: |
+          chmod +x scripts/build-web.sh
+          ./scripts/build-web.sh
 
       - name: Deploy to Netlify
         uses: nwtgck/actions-netlify@v3.0
         with:
           publish-dir: "./dist"
+          netlify-config-path: ./netlify.toml
           production-branch: main
           github-token: ${{ secrets.GITHUB_TOKEN }}
           deploy-message: "Deploy from GitHub Actions"
