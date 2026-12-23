@@ -6,7 +6,9 @@ use crate::components::{
     footer::Footer, hero::Hero, mythology::Mythology, navbar::Navbar, nutrition::Nutrition,
     origin::Origin, parentage::Parentage, regions::Regions, series::Series, timeline::Timeline,
 };
-use crate::i18n::I18nContext;
+use crate::i18n::{find_language, I18nContext, DEFAULT_LOCALE};
+
+const LOCALE_STORAGE_KEY: &str = "ambrosia-lang";
 
 pub struct App {
     locale: String,
@@ -18,25 +20,18 @@ impl Component for App {
 
     fn create(_ctx: &Context<Self>) -> Self {
         let locale = Self::load_saved_locale();
-        rust_i18n::set_locale(&locale);
+        Self::apply_locale(&locale);
         Self { locale }
     }
 
     fn update(&mut self, _ctx: &Context<Self>, msg: Self::Message) -> bool {
         match msg {
             Msg::SetLocale(lang) => {
-                rust_i18n::set_locale(&lang);
-                Self::save_locale(&lang);
-
-                if let Some(window) = web_sys::window() {
-                    let dir = if lang == "ar" { "rtl" } else { "ltr" };
-                    if let Some(doc) = window.document() {
-                        if let Some(html) = doc.document_element() {
-                            let _ = html.set_attribute("dir", dir);
-                        }
-                    }
+                if find_language(&lang).is_none() || lang == self.locale {
+                    return false;
                 }
-
+                Self::apply_locale(&lang);
+                Self::save_locale(&lang);
                 self.locale = lang;
                 true
             }
@@ -50,28 +45,18 @@ impl Component for App {
         html! {
             <ContextProvider<I18nContext> context={i18n_ctx}>
                 <a href="#article-content" class="skip-link">{ t!("a11y.skip") }</a>
-                <div
-                    class="reading-progress"
-                    id="reading-progress"
-                    role="progressbar"
-                    aria-label={t!("a11y.progress").to_string()}
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    aria-valuenow="0"
-                    style="width: 0%"
-                ></div>
                 <Navbar />
                 <main id="article-content">
                     <Hero />
                     <Origin />
                     <Timeline />
+                    <AmbrosiaGold />
                     <Characteristics />
+                    <Nutrition />
+                    <Culinary />
                     <Mythology />
                     <Parentage />
-                    <Nutrition />
                     <Regions />
-                    <Culinary />
-                    <AmbrosiaGold />
                     <Series />
                 </main>
                 <Footer />
@@ -82,23 +67,31 @@ impl Component for App {
 
 impl App {
     fn load_saved_locale() -> String {
-        if let Some(window) = web_sys::window() {
-            if let Ok(Some(storage)) = window.local_storage() {
-                if let Ok(Some(lang)) = storage.get_item("ambrosia-lang") {
-                    if !lang.is_empty() {
-                        return lang;
-                    }
-                }
-            }
-        }
-        "en".to_string()
+        Self::storage()
+            .and_then(|storage| storage.get_item(LOCALE_STORAGE_KEY).ok().flatten())
+            .filter(|lang| find_language(lang).is_some())
+            .unwrap_or_else(|| DEFAULT_LOCALE.to_string())
     }
 
     fn save_locale(lang: &str) {
-        if let Some(window) = web_sys::window() {
-            if let Ok(Some(storage)) = window.local_storage() {
-                let _ = storage.set_item("ambrosia-lang", lang);
-            }
+        if let Some(storage) = Self::storage() {
+            let _ = storage.set_item(LOCALE_STORAGE_KEY, lang);
+        }
+    }
+
+    fn storage() -> Option<web_sys::Storage> {
+        web_sys::window()?.local_storage().ok().flatten()
+    }
+
+    /// Switches the translations and tells the browser which language and direction to use.
+    fn apply_locale(lang: &str) {
+        rust_i18n::set_locale(lang);
+        let root = web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.document_element());
+        if let (Some(root), Some(language)) = (root, find_language(lang)) {
+            let _ = root.set_attribute("lang", language.code);
+            let _ = root.set_attribute("dir", language.direction);
         }
     }
 }

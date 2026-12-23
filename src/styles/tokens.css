@@ -1,132 +1,51 @@
-/* Orchard Press — design tokens
-   Premium produce editorial: warm paper for reading, orchard night for the
-   cover and ceremonial chapters, honey and apple used only where contrast holds.
-
-   Contrast (WCAG 2.2), computed from these hex values:
-   - ink #1C140F on paper #F7F1E6                 16.15:1
-   - ink-muted #5C463C on paper                   7.79:1
-   - honey-ink #7A4B12 on paper                   6.57:1
-   - apple #8E2A24 on paper                       7.45:1
-   - white #FFFFFF on apple                      8.38:1
-   - cream #F6EFE4 on night #14110E              16.47:1
-   - cream-muted #D7C7B6 on night                11.41:1
-   - honey-glow #F0D09A on night                 12.72:1
-   - honey-glow on night-raised #231C17          11.36:1
-   - cream-muted on night-raised                 10.19:1
-*/
+/* Design tokens: every color comes from a part of the fruit.
+   Text pairs and their WCAG 2.2 contrast are listed next to each surface. */
 
 :root {
-    /* Color — paper */
-    --color-paper: #F7F1E6;
-    --color-paper-raised: #FFF9F2;
-    --color-paper-sunk: #E8DFD1;
-    --color-ink: #1C140F;
-    --color-ink-muted: #5C463C;
-    --color-honey-ink: #7A4B12;
-    --color-apple: #8E2A24;
-    --color-apple-deep: #6E1E1A;
-    --color-leaf: #2F4A3A;
+    /* Color */
+    --butter: #FFD45C;      /* shaded skin;  seed 12.4:1, blush-deep 5.3:1 */
+    --flesh: #FFF8DA;       /* cut flesh;    seed 16.5:1, blush-deep 7.0:1 */
+    --blush: #C41C3A;       /* sunny skin;   flesh 5.5:1 */
+    --blush-deep: #A8142F;  /* hovered skin; flesh 7.0:1 */
+    --wine: #560820;        /* ripest skin;  flesh 13.6:1, butter 10.2:1 */
+    --leaf: #17492F;        /* leaves;       flesh 9.7:1, butter 7.3:1 */
+    --leaf-light: #3E8257;  /* orchard drawings and map land only */
+    --bark: #5A3517;        /* branches only */
+    --seed: #2B120B;        /* text */
 
-    /* Color — night */
-    --color-night: #14110E;
-    --color-night-raised: #231C17;
-    --color-night-deep: #2A211B;
-    --color-cream: #F6EFE4;
-    --color-cream-muted: #D7C7B6;
-    --color-honey-glow: #F0D09A;
+    /* Type: Anek carries one voice across Latin and five Indic scripts. */
+    --font: "Anek Latin", "Anek Devanagari", "Anek Bangla", "Anek Gurmukhi", "Anek Tamil",
+        "Anek Telugu", "Vazirmatn", "Onest", system-ui, sans-serif;
+    --text-body: 1.125rem;
+    --text-small: 1rem;
+    --text-lead: clamp(1.25rem, 0.6vw + 1.1rem, 1.5rem);
+    --text-item: clamp(1.5rem, 1vw + 1.2rem, 2rem);
+    --text-quote: clamp(1.75rem, 2.2vw + 1rem, 3rem);
+    --text-title: clamp(2.75rem, 5vw + 1.2rem, 6rem);
+    --leading-display: 0.95;
+    --leading-body: 1.5;
 
-    /* Lines, focus, overlays */
-    --color-line: rgba(28, 20, 15, 0.14);
-    --color-line-strong: rgba(28, 20, 15, 0.28);
-    --color-line-night: rgba(246, 239, 228, 0.18);
-    --color-line-gold: rgba(240, 208, 154, 0.5);
-    --color-honey-soft: rgba(122, 75, 18, 0.08);
-    --color-apple-soft: rgba(142, 42, 36, 0.08);
-    --color-scrim: rgba(20, 17, 14, 0.72);
-    --color-focus: #F0D09A;
-    --color-focus-on-paper: #1C140F;
-
-    /* Legacy names, kept so section CSS can adopt tokens incrementally */
-    --ambrosia-red: var(--color-apple);
-    --ambrosia-crimson: var(--color-apple);
-    --ambrosia-gold: var(--color-honey-glow);
-    --ambrosia-gold-bright: var(--color-honey-glow);
-    --ambrosia-honey: var(--color-honey-glow);
-    --ambrosia-near-black: var(--color-night);
-    --ambrosia-charcoal: var(--color-night-raised);
-    --ambrosia-deep: var(--color-night-deep);
-    --ambrosia-bark: #4A342C;
-    --ambrosia-cream: var(--color-paper);
-    --ambrosia-ivory: var(--color-paper);
-    --ambrosia-mist: var(--color-paper-sunk);
-    --text-on-dark: var(--color-cream);
-    --text-on-dark-muted: var(--color-cream-muted);
-    --text-on-light: var(--color-ink);
-    --text-on-light-muted: var(--color-ink-muted);
-    --accent-gold: var(--color-honey-glow);
-    --accent-gold-soft: var(--color-honey-soft);
-    --accent-red: var(--color-apple);
-    --accent-sage: var(--color-leaf);
-
-    /* Type */
-    --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
-    --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
-    --font-mono: "SF Mono", ui-monospace, Consolas, monospace;
-    --fs-hero: clamp(3.25rem, 7vw, 6.25rem);
-    --fs-h1: clamp(2.15rem, 4.2vw, 3.6rem);
-    --fs-h2: clamp(1.6rem, 2.6vw, 2.2rem);
-    --fs-h3: clamp(1.2rem, 1.8vw, 1.45rem);
-    --fs-body: 1.0625rem;
-    --fs-small: 0.9375rem;
-    --fs-label: 0.75rem;
-    --fs-kicker: 0.75rem;
-    --fs-stat: clamp(2.1rem, 3.5vw, 3rem);
-    --fs-pull-quote: clamp(1.35rem, 2.2vw, 1.85rem);
-    --lh-body: 1.65;
-    --measure: 62ch;
-    --tracking-label: 0.16em;
-
-    /* Space — 4px base */
-    --space-3xs: 0.25rem;
-    --space-2xs: 0.5rem;
-    --space-xs: 0.5rem;
-    --space-sm: 1rem;
-    --space-md: 1.5rem;
-    --space-lg: 2.5rem;
-    --space-xl: 4rem;
-    --space-2xl: 5.5rem;
-    --space-3xl: 7rem;
-
-    /* Layout */
-    --max-width: 1120px;
-    --nav-height: 4.25rem;
-    --grid-two: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    --grid-map: minmax(0, 1.4fr) minmax(0, 1fr);
-
-    /* Radius */
-    --radius-sm: 6px;
-    --radius: 12px;
-    --radius-lg: 20px;
-    --radius-xl: 28px;
-    --radius-pill: 999px;
-
-    /* Elevation */
-    --shadow-card: 0 1px 2px rgba(28, 20, 15, 0.06), 0 12px 32px rgba(28, 20, 15, 0.08);
-    --shadow-glow: 0 0 0 1px var(--color-line-gold);
-    --shadow-deep: 0 18px 40px rgba(20, 17, 14, 0.28);
-    --shadow-nav: 0 1px 0 var(--color-line-night);
+    /* Space */
+    --gap-s: 0.75rem;
+    --gap-m: 1.5rem;
+    --gap-l: clamp(2rem, 4vw, 4rem);
+    --chapter-space: clamp(4.5rem, 9vw, 9rem);
+    --page-edge: clamp(1.25rem, 4vw, 4rem);
+    --page-width: 84rem;
+    --measure: 58ch;
+    --nav-height: 4rem;
 
     /* Motion */
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --transition: 0.22s var(--ease);
-    --transition-slow: 0.45s var(--ease);
-    --transition-fast: 0.15s var(--ease);
+    --cut: 0.9s cubic-bezier(0.6, 0, 0.15, 1);
+}
 
-    /* Borders & fills */
-    --border-gold: 1px solid var(--color-line-gold);
-    --border-gold-strong: 1px solid var(--color-honey-glow);
-    --border-mist: 1px solid var(--color-line);
-    --gradient-hero: linear-gradient(180deg, #100E0C 0%, #1A1410 55%, #241912 100%);
-    --gradient-gold-shimmer: none;
-    --nav-bg: rgba(20, 17, 14, 0.92);
+/* Scripts whose marks above and below the line need more room than Latin. */
+:root:is([lang="hi"], [lang="mr"], [lang="bn"], [lang="pa"], [lang="ta"], [lang="te"], [lang="ar"], [lang="ur"]) {
+    --leading-display: 1.25;
+    --leading-body: 1.75;
+}
+
+:root:is([lang="zh-CN"], [lang="ja"], [lang="ko"]) {
+    --leading-display: 1.15;
+    --leading-body: 1.75;
 }

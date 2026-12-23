@@ -1,154 +1,93 @@
 use rust_i18n::t;
-use wasm_bindgen::closure::Closure;
-use wasm_bindgen::JsCast;
+use web_sys::HtmlSelectElement;
 use yew::prelude::*;
 
-use crate::i18n::I18nContext;
+use crate::components::apple::AppleCompass;
+use crate::data::chapters::CHAPTERS;
+use crate::hooks::use_reading_position::use_reading_position;
+use crate::i18n::{use_i18n, LANGUAGES};
 
-pub struct Navbar {
-    languages: Vec<(&'static str, &'static str)>,
-    menu_open: bool,
-}
+#[function_component(Navbar)]
+pub fn navbar() -> Html {
+    let i18n = use_i18n();
+    let position = use_reading_position(&i18n.locale);
+    let menu_open = use_state_eq(|| false);
 
-impl Component for Navbar {
-    type Message = Msg;
-    type Properties = ();
-
-    fn create(_ctx: &Context<Self>) -> Self {
-        Self {
-            languages: vec![
-                ("en", "\u{1F1EC}\u{1F1E7} EN"),
-                ("zh-CN", "\u{1F1E8}\u{1F1F3} \u{4E2D}\u{6587}"),
-                ("hi", "\u{1F1EE}\u{1F1F3} \u{0939}\u{093F}\u{0902}"),
-                ("es", "\u{1F1EA}\u{1F1F8} ES"),
-                ("fr", "\u{1F1EB}\u{1F1F7} FR"),
-                ("ar", "\u{1F1F8}\u{1F1E6} \u{0639}"),
-                ("bn", "\u{1F1E7}\u{1F1E9} \u{09AC}\u{09BE}\u{0982}"),
-                ("ru", "\u{1F1F7}\u{1F1FA} RU"),
-                ("pt-BR", "\u{1F1E7}\u{1F1F7} PT"),
-                ("ur", "\u{1F1F5}\u{1F1F0} \u{0627}\u{0631}\u{062F}\u{0648}"),
-                ("id", "\u{1F1EE}\u{1F1E9} ID"),
-                ("de", "\u{1F1E9}\u{1F1EA} DE"),
-                ("ja", "\u{1F1EF}\u{1F1F5} \u{65E5}"),
-                ("sw", "\u{1F1F0}\u{1F1EA} SW"),
-                ("te", "\u{1F1EE}\u{1F1F3} \u{0C24}\u{0C46}"),
-                ("tr", "\u{1F1F9}\u{1F1F7} TR"),
-                ("ko", "\u{1F1F0}\u{1F1F7} \u{D55C}"),
-                ("ta", "\u{1F1EE}\u{1F1F3} \u{0BA4}\u{0BAE}"),
-                ("mr", "\u{1F1EE}\u{1F1F3} \u{092E}\u{0930}\u{093E}"),
-                ("pa", "\u{1F1EE}\u{1F1F3} \u{0A2A}\u{0A70}"),
-            ],
-            menu_open: false,
-        }
-    }
-
-    fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
-        match msg {
-            Msg::LanguageChanged(lang) => {
-                if let Some((i18n, _handle)) = ctx.link().context::<I18nContext>(Callback::noop()) {
-                    i18n.set_locale(&lang);
-                }
-                true
+    let toggle = {
+        let menu_open = menu_open.clone();
+        Callback::from(move |_: MouseEvent| menu_open.set(!*menu_open))
+    };
+    let close = {
+        let menu_open = menu_open.setter();
+        Callback::from(move |_: MouseEvent| menu_open.set(false))
+    };
+    let close_on_escape = {
+        let menu_open = menu_open.setter();
+        Callback::from(move |event: KeyboardEvent| {
+            if event.key() == "Escape" {
+                menu_open.set(false);
             }
-            Msg::ToggleMenu => {
-                self.menu_open = !self.menu_open;
-                true
+        })
+    };
+    let change_language = {
+        let i18n = i18n.clone();
+        Callback::from(move |event: Event| {
+            if let Some(select) = event.target_dyn_into::<HtmlSelectElement>() {
+                i18n.set_locale(&select.value());
             }
-            Msg::CloseMenu => {
-                if !self.menu_open {
-                    return false;
-                }
-                self.menu_open = false;
-                true
-            }
-        }
-    }
+        })
+    };
 
-    fn rendered(&mut self, ctx: &Context<Self>, first_render: bool) {
-        if !first_render {
-            return;
-        }
-        let link = ctx.link().clone();
-        let on_key = Closure::<dyn FnMut(web_sys::KeyboardEvent)>::new(
-            move |event: web_sys::KeyboardEvent| {
-                if event.key() == "Escape" {
-                    link.send_message(Msg::CloseMenu);
-                }
-            },
-        );
-        if let Some(window) = web_sys::window() {
-            let _ =
-                window.add_event_listener_with_callback("keydown", on_key.as_ref().unchecked_ref());
-        }
-        on_key.forget();
-    }
-
-    fn view(&self, ctx: &Context<Self>) -> Html {
-        let current_locale = ctx
-            .link()
-            .context::<I18nContext>(Callback::noop())
-            .map(|(i18n, _handle)| i18n.locale.clone())
-            .unwrap_or_else(|| "en".to_string());
-
-        let lang_options = self
-            .languages
-            .iter()
-            .map(|(code, label)| {
-                html! { <option value={*code}>{ *label }</option> }
-            })
-            .collect::<Html>();
-
-        let close = ctx.link().callback(|_: MouseEvent| Msg::CloseMenu);
-        let menu_class = if self.menu_open {
-            "navbar-links is-open"
-        } else {
-            "navbar-links"
-        };
-        let toggle_label = if self.menu_open {
-            t!("nav.close")
-        } else {
-            t!("nav.menu")
-        };
-
+    let links = CHAPTERS.iter().enumerate().map(|(index, chapter)| {
+        let is_current = position.chapter == Some(index);
         html! {
-            <nav class="navbar" aria-label="Main navigation">
-                <a href="#hero" class="navbar-brand">{"\u{1F34E} Ambrosia"}</a>
+            <li>
+                <a href={chapter.href()} aria-current={is_current.then_some("location")} onclick={close.clone()}>
+                    { t!(chapter.label_key) }
+                </a>
+            </li>
+        }
+    });
+    let languages = LANGUAGES.iter().map(|language| {
+        html! {
+            <option value={language.code} lang={language.code} selected={language.code == i18n.locale}>
+                { language.name }
+            </option>
+        }
+    });
+
+    html! {
+        <header class="navbar" onkeydown={close_on_escape}>
+            <div
+                class="sr-only"
+                role="progressbar"
+                aria-label={t!("a11y.progress").to_string()}
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow={position.percent.to_string()}
+            />
+            <a href="#hero" class="navbar-brand" onclick={close.clone()}>
+                <AppleCompass percent={position.percent} chapter={position.chapter} />
+                { "Ambrosia" }
+            </a>
+            <nav aria-label={t!("footer.nav").to_string()}>
                 <button
                     type="button"
                     class="nav-toggle"
-                    aria-expanded={self.menu_open.to_string()}
+                    aria-expanded={menu_open.to_string()}
                     aria-controls="primary-nav"
-                    onclick={ctx.link().callback(|_| Msg::ToggleMenu)}
+                    aria-label={if *menu_open { t!("nav.close") } else { t!("nav.menu") }.to_string()}
+                    onclick={toggle}
                 >
                     <span class="nav-toggle-icon" aria-hidden="true"></span>
-                    <span class="sr-only">{ toggle_label }</span>
                 </button>
-                <ul id="primary-nav" class={menu_class}>
-                    <li><a href="#origin" onclick={close.clone()}>{ t!("nav.origin") }</a></li>
-                    <li><a href="#timeline" onclick={close.clone()}>{ t!("nav.timeline") }</a></li>
-                    <li><a href="#characteristics" onclick={close.clone()}>{ t!("nav.characteristics") }</a></li>
-                    <li><a href="#mythology" onclick={close.clone()}>{ t!("nav.mythology") }</a></li>
-                    <li><a href="#nutrition" onclick={close.clone()}>{ t!("nav.nutrition") }</a></li>
-                    <li><a href="#series" onclick={close.clone()}>{ t!("nav.series") }</a></li>
+                <ul id="primary-nav" class={classes!("navbar-links", menu_open.then_some("is-open"))}>
+                    { for links }
                 </ul>
-                <div class="lang-switcher">
-                    <select aria-label="Select language"
-                        value={current_locale}
-                        onchange={ctx.link().callback(|e: Event| {
-                            let sel = e.target_dyn_into::<web_sys::HtmlSelectElement>();
-                            let lang = sel.map(|s| s.value()).unwrap_or_else(|| "en".to_string());
-                            Msg::LanguageChanged(lang)
-                        })}>
-                        { lang_options }
-                    </select>
-                </div>
             </nav>
-        }
+            <select class="lang-switcher" aria-label={t!("nav.language").to_string()} onchange={change_language}>
+                { for languages }
+            </select>
+        </header>
     }
-}
-
-pub enum Msg {
-    LanguageChanged(String),
-    ToggleMenu,
-    CloseMenu,
 }

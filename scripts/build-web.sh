@@ -23,13 +23,13 @@ rm -f dist/ambrosia-*.jpg dist/images/ATTRIBUTION.md 2>/dev/null || true  # Remo
 cp -r public/images/ATTRIBUTION.md dist/images/ 2>/dev/null || true
 
 # Copy CSS
-for css in tokens base editorial components animations responsive tailwind product; do
+for css in tailwind tokens base components chapters; do
     cp src/styles/${css}.css dist/ 2>/dev/null || true
 done
 
 # Generate index.html
-JS_FILE="rc-ambrosia-yew.js"
-WASM_FILE_FINAL="rc-ambrosia-yew_bg.wasm"
+# File names carry no hash and JS/WASM are cached as immutable, so each build needs new URLs.
+BUILD_ID=$(cat dist/*.js dist/*.wasm dist/*.css | sha256sum | cut -c1-12)
 
 cat > dist/index.html << 'HTMLEOF'
 <!DOCTYPE html>
@@ -39,7 +39,7 @@ cat > dist/index.html << 'HTMLEOF'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ambrosia — Food of the Gods</title>
     <meta name="description" content="Discover the Ambrosia apple — a chance seedling from British Columbia, named after the food of the gods in Greek mythology." />
-    <meta name="theme-color" content="#14110E" />
+    <meta name="theme-color" content="#FFF8DA" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Ambrosia — Food of the Gods" />
     <meta property="og:description" content="A chance seedling from British Columbia, named after the mythical food that granted immortality." />
@@ -61,15 +61,12 @@ cat > dist/index.html << 'HTMLEOF'
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="tokens.css" />
-    <link rel="stylesheet" href="tailwind.css" />
-    <link rel="stylesheet" href="base.css" />
-    <link rel="stylesheet" href="editorial.css" />
-    <link rel="stylesheet" href="components.css" />
-    <link rel="stylesheet" href="animations.css" />
-    <link rel="stylesheet" href="responsive.css" />
-    <link rel="stylesheet" href="product.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..100,400..800&family=Anek+Bangla:wdth,wght@75..100,400..800&family=Anek+Devanagari:wdth,wght@75..100,400..800&family=Anek+Gurmukhi:wdth,wght@75..100,400..800&family=Anek+Tamil:wdth,wght@75..100,400..800&family=Anek+Telugu:wdth,wght@75..100,400..800&family=Onest:wght@400..800&family=Vazirmatn:wght@400..800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="tailwind.css?v=BUILD_ID" />
+    <link rel="stylesheet" href="tokens.css?v=BUILD_ID" />
+    <link rel="stylesheet" href="base.css?v=BUILD_ID" />
+    <link rel="stylesheet" href="components.css?v=BUILD_ID" />
+    <link rel="stylesheet" href="chapters.css?v=BUILD_ID" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="icon-192.png" />
@@ -83,12 +80,13 @@ cat > dist/index.html << 'HTMLEOF'
     </div>
     <script src="/study/rc-study-modal.js" defer></script>
     <script type="module">
-      import init from "./rc-ambrosia-yew.js";
-      init();
+      import init from "./rc-ambrosia-yew.js?v=BUILD_ID";
+      init({ module_or_path: "./rc-ambrosia-yew_bg.wasm?v=BUILD_ID" });
     </script>
 </body>
 </html>
 HTMLEOF
+sed -i.bak "s/BUILD_ID/${BUILD_ID}/g" dist/index.html && rm dist/index.html.bak
 
 echo "✅ Build complete!"
 echo "Dist files:"
