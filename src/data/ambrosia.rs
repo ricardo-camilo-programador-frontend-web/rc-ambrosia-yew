@@ -1,89 +1,75 @@
-/// All data about the Ambrosia apple variety.
-/// Source: Wikipedia, OrangePippin, OrganicAmbrosiaApple.ca
-pub const NAME: &str = "Ambrosia";
-pub const EMOJI: &str = "🍎";
-pub const TAGLINE: &str = "Food of the Gods";
-
-pub const ORIGIN_STORY: &str = "In the early 1990s, in the sun-drenched Similkameen Valley of British Columbia, Canada, the Mennell family noticed something unusual growing among their orchard rows. A chance seedling — neither planted nor planned — had sprung up on its own, bearing fruit unlike any they had seen before. Wilfrid Mennell, struck by the apple's honeyed sweetness and juicy crunch, named it 'Ambrosia' — the food of the gods from Greek mythology. Pickers in the orchard, who seldom eat apples while working, loved the fruit so much they stripped the tree bare before the rest of the harvest was ready. It was a born star.";
+//! Language-independent facts about the Ambrosia apple.
+//! Every sentence lives in `src/i18n/locales`; this module only lists the keys.
+//! Sources: Wikipedia, OrangePippin, OrganicAmbrosiaApple.ca
 
 pub const PARENTAGE_FATHER: &str = "Starking Delicious";
 pub const PARENTAGE_MOTHER: &str = "Golden Delicious";
-
 pub const POLLINATORS: &[&str] = &["Cortland", "Fuji", "Granny Smith"];
 
-pub const CHARACTERISTICS: &[(&str, &str, &str)] = &[
-    (
-        "🎨",
-        "Appearance",
-        "Bi-colored with glossy red over creamy yellow. Distinctive conical shape.",
-    ),
-    (
-        "📏",
-        "Size",
-        "Medium to large, 6.8–7.5 cm in diameter, averaging 215 grams.",
-    ),
-    (
-        "🍯",
-        "Taste",
-        "Honeyed sweetness with low acidity. Delicate flavor notes reminiscent of pear.",
-    ),
-    (
-        "🥖",
-        "Texture",
-        "Cream-colored flesh that is firm, crisp, and satisfyingly juicy.",
-    ),
-    (
-        "⏳",
-        "Anti-Browning",
-        "Resists oxidation remarkably well — stays fresh-looking in salads and displays.",
-    ),
-    (
-        "🌱",
-        "Low Ethylene",
-        "Produces very little ethylene, meaning it ripens slowly and stores longer.",
-    ),
+/// Prefixes of `{key}_year`, `{key}_title` and `{key}_desc`, oldest first.
+pub const TIMELINE: [&str; 7] = [
+    "timeline.1980s",
+    "timeline.1990s",
+    "timeline.2000s",
+    "timeline.2015",
+    "timeline.2017",
+    "timeline.2021",
+    "timeline.2024",
 ];
 
-pub const MYTHOLOGY_QUOTE: &str = "As the sapling grew, it bore a few beautiful apples. Wilfrid named it Ambrosia — food of the gods — for its honeyed sweetness and juicy crunch!";
-
-pub const NUTRITION: &[(&str, &str)] = &[
-    ("52", "kcal / 100g"),
-    ("2.4", "g fiber"),
-    ("4.6", "mg vitamin C"),
-    ("Low", "ethylene producer"),
-    ("High", "antioxidants"),
+/// Prefixes of `{key}` and `{key}_desc`.
+pub const TRAITS: [&str; 6] = [
+    "characteristics.appearance",
+    "characteristics.size",
+    "characteristics.taste",
+    "characteristics.texture",
+    "characteristics.browning",
+    "characteristics.ethylene",
 ];
 
-pub const REGIONS: &[(&str, &str, &str)] = &[
-    (
-        "🇨🇦",
-        "British Columbia",
-        "Primary growing region — the birthplace of Ambrosia",
-    ),
-    ("🇨🇦", "Ontario", "Major Canadian production"),
-    ("🇨🇦", "Nova Scotia", "Expanding Canadian production"),
-    ("🇺🇸", "Washington State", "Primary US growing region"),
-    ("🇺🇸", "New York", "Significant US production"),
-    ("🇨🇱", "Chile", "South American production"),
-    ("🇳🇿", "New Zealand", "Southern hemisphere supply"),
-    ("🇳🇱", "Netherlands", "European production"),
-    ("🇮🇹", "Italy", "European production"),
+/// Prefixes of `{key}_title` and `{key}_desc`.
+pub const CULINARY_USES: [&str; 5] = [
+    "culinary.fresh",
+    "culinary.salads",
+    "culinary.baking",
+    "culinary.cider",
+    "culinary.cheese",
 ];
 
-pub const CULINARY_USES: &[(&str, &str, &str)] = &[
-    ("🍽", "Fresh Eating", "The ideal snacking apple — sweet, low acid, and the satisfying crunch makes every bite a pleasure."),
-    ("🥗", "Salads", "Resists browning better than almost any other variety. Stays beautiful in salads for hours."),
-    ("🍰", "Baking", "Holds its shape under heat. Excellent for pies, tarts, and baked desserts."),
-    ("🍺", "Cider & Juice", "The honeyed sweetness translates beautifully into fresh juice and artisanal ciders."),
-    ("🧀", "Cheese Pairings", "Pairs exceptionally well with aged cheddar, creamy brie, and sharp blue cheeses."),
+/// Prefixes of `{key}` and `{key}_desc`.
+pub const CLUB_FACTS: [&str; 3] = ["gold.club", "gold.patent", "gold.market"];
+
+pub struct Region {
+    pub label_key: &'static str,
+    pub longitude: f64,
+    pub latitude: f64,
+    /// Where the numbered marker sits relative to the place, in map units.
+    pub marker_offset: (f64, f64),
+}
+
+/// The first region is the birthplace.
+pub const REGIONS: [Region; 9] = [
+    region("regions.british_columbia", -119.8, 49.2, (-28.0, -34.0)),
+    region("regions.ontario", -81.5, 42.9, (-14.0, -44.0)),
+    region("regions.nova_scotia", -64.5, 45.0, (34.0, -26.0)),
+    region("regions.washington", -120.3, 47.4, (-30.0, 34.0)),
+    region("regions.new_york", -76.5, 42.8, (22.0, 40.0)),
+    region("regions.chile", -71.0, -35.0, (-42.0, 0.0)),
+    region("regions.new_zealand", 175.0, -39.6, (-40.0, -26.0)),
+    region("regions.netherlands", 5.5, 52.0, (-34.0, -30.0)),
+    region("regions.italy", 11.3, 46.5, (34.0, 30.0)),
 ];
 
-pub const TIMELINE_EVENTS: &[(&str, &str, &str)] = &[
-    ("~1980s", "A Chance Discovery", "A mysterious seedling appears in the Mennell family orchard in Cawston, British Columbia."),
-    ("Early 1990s", "The Naming", "Wilfrid Mennell names the apple 'Ambrosia' after the food of the gods, for its divine taste."),
-    ("1990s–2000s", "Commercial Growth", "Ambrosia is propagated and established as a premium 'club variety' with strict quality controls."),
-    ("2015", "Patent Expires — Canada", "The Canadian patent expires, allowing broader cultivation across the country."),
-    ("2017", "Patent Expires — USA", "American growers gain freedom to cultivate without patent restrictions."),
-    ("2021", "Patent Expires — Chile", "Chilean patent expires. Still active in other countries until 2034."),
-    ("2024", "A Canadian Favorite", "Ambrosia becomes one of the most-produced apple varieties in Canada."),
-];
+const fn region(
+    label_key: &'static str,
+    longitude: f64,
+    latitude: f64,
+    marker_offset: (f64, f64),
+) -> Region {
+    Region {
+        label_key,
+        longitude,
+        latitude,
+        marker_offset,
+    }
+}

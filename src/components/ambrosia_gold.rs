@@ -1,56 +1,29 @@
-use crate::i18n::I18nContext;
 use rust_i18n::t;
 use yew::prelude::*;
 
-#[allow(dead_code)]
-pub struct AmbrosiaGold(yew::ContextHandle<I18nContext>);
+use crate::data::ambrosia::CLUB_FACTS;
+use crate::i18n::use_i18n;
 
-impl Component for AmbrosiaGold {
-    type Message = ();
-    type Properties = ();
-
-    fn create(ctx: &Context<Self>) -> Self {
-        let handle = ctx
-            .link()
-            .context::<I18nContext>(ctx.link().callback(|_: I18nContext| ()))
-            .map(|(_, h)| h)
-            .expect("I18nContext must be provided");
-        Self(handle)
-    }
-
-    fn view(&self, _ctx: &Context<Self>) -> Html {
+#[function_component(AmbrosiaGold)]
+pub fn ambrosia_gold() -> Html {
+    use_i18n();
+    let facts = CLUB_FACTS.iter().map(|key| {
         html! {
-            <section class="chapter dark-section gold-section" id="ambrosia-gold">
-                <div class="chapter-grid-two">
-                    <div class="gold-text-col reveal-left">
-                        <p class="section-label section-label-light">
-                            <span class="section-number">{"10"}</span>
-                            <span class="section-divider"></span>
-                            <span>{ t!("gold.label") }</span>
-                        </p>
-                        <h2 class="gold-title reveal">{ t!("gold.title") }</h2>
-                        <p class="gold-intro">{ t!("gold.intro") }</p>
-                        <div class="gold-cards">
-                            <article class="premium-card reveal">
-                                <h3 class="premium-heading">{ t!("gold.club") }</h3>
-                                <p>{ t!("gold.club_desc") }</p>
-                            </article>
-                            <article class="premium-card reveal">
-                                <h3 class="premium-heading">{ t!("gold.patent") }</h3>
-                                <p>{ t!("gold.patent_desc") }</p>
-                            </article>
-                            <article class="premium-card reveal">
-                                <h3 class="premium-heading">{ t!("gold.market") }</h3>
-                                <p>{ t!("gold.market_desc") }</p>
-                            </article>
-                        </div>
-                    </div>
-                    <figure class="gold-visual-col gold-photo reveal-scale relative overflow-hidden rounded-2xl shadow-editorial">
-                        <img src="/images/ambrosia-orchard.jpg" alt="An Ambrosia apple in an orchard" />
-                        <figcaption>{ "Ambrosia Gold" }</figcaption>
-                    </figure>
-                </div>
-            </section>
+            <div>
+                <dt>{ t!(*key) }</dt>
+                <dd>{ t!(format!("{key}_desc")) }</dd>
+            </div>
         }
+    });
+
+    html! {
+        <section class="chapter gold" id="ambrosia-gold">
+            <img class="gold-photo" src="/images/ambrosia-hero.jpg" alt="" width="1800" height="1350" loading="lazy" />
+            <div class="gold-text">
+                <h2 class="chapter-title">{ t!("gold.title") }</h2>
+                <p class="lead">{ t!("gold.intro") }</p>
+                <dl class="facts">{ for facts }</dl>
+            </div>
+        </section>
     }
 }

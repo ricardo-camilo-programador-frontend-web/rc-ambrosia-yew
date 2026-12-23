@@ -20,12 +20,13 @@ The Ambrosia apple was a chance seedling discovered in the early 1990s in Britis
 
 ## Features
 
-- 📖 **11 Chapters** — Scrollytelling editorial: Origin, Timeline, Characteristics, Mythology, Parentage, Nutrition, World Map, Culinary, Ambrosia Gold, Series
+- 🍏 **Cut-the-apple navigation** — Slice the apple in the hero and its five seed chambers become the index; the same star in the header fills up as you read
+- 📖 **Five chapters** — Origin (with Timeline and Ambrosia Gold), The Apple (with Nutrition and Culinary), Mythology (with Parentage), World Map and Series
 - 🌍 **20 Languages** — Full i18n support for the world's most spoken languages
 - 📱 **PWA** — Installable, offline-capable
-- ♿ **Accessible** — WCAG AA, keyboard navigation, screen reader support, RTL for Arabic
-- ⚡ **Performant** — Lighthouse 90+ target, lazy scroll reveals
-- 🎨 **"Honeyed Divine" palette** — Hand-crafted design system
+- ♿ **Accessible** — WCAG AA, keyboard navigation, screen reader support, RTL for Arabic and Urdu
+- ⚡ **Performant** — Lighthouse 90+ target, lazy images, no scroll-driven animation
+- 🎨 **Colors taken from the fruit** — Shaded skin, sunny skin, flesh, leaf and seed, documented in `src/styles/tokens.css`
 
 ## Getting Started
 
@@ -54,12 +55,12 @@ trunk build --release
 src/
 ├── main.rs                 # Entry point
 ├── app.rs                  # Root component
-├── components/             # 13 components (11 chapters + navbar + footer)
-├── hooks/                  # Scroll reveal + reading progress
-├── data/                   # Ambrosia + varieties data
+├── components/             # Hero, 10 sections, navbar, footer and the apple drawings (apple.rs)
+├── hooks/                  # Reading position (progress + current chapter)
+├── data/                   # Chapters, Ambrosia facts and varieties
 ├── i18n/                   # rust-i18n config + 20 locale files
 │   └── locales/
-└── styles/                 # 6 CSS files (tokens, base, editorial, components, animations, responsive)
+└── styles/                 # tokens, base, components, chapters (+ generated tailwind.css)
 ```
 
 ## Design Inspiration
@@ -77,7 +78,7 @@ src/
 - [x] Clean Code (DRY, Object Calisthenics, self-documented)
 - [x] No unused imports
 - [x] Responsive (320px → 1920px)
-- [x] RTL support for Arabic
+- [x] RTL support for Arabic and Urdu
 
 ## Author
 
