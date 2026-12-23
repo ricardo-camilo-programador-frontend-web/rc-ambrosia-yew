@@ -59,7 +59,8 @@
     transition: transform var(--cut);
 }
 
-.hero-apple.is-cut .hero-lid { transform: translate(52%, -66%) rotate(48deg); }
+/* The open lid overlaps some chapter links, so it must let clicks through. */
+.hero-apple.is-cut .hero-lid { pointer-events: none; transform: translate(52%, -66%) rotate(48deg); }
 
 [dir="rtl"] .hero-apple.is-cut .hero-lid { transform: translate(-52%, -66%) rotate(-48deg); }
 
