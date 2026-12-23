@@ -1,48 +1,54 @@
-use crate::i18n::I18nContext;
 use rust_i18n::t;
 use yew::prelude::*;
 
-#[allow(clippy::module_inception)]
-#[allow(dead_code)]
-pub struct Origin(yew::ContextHandle<I18nContext>);
+use crate::components::apple::tree_outline;
+use crate::i18n::use_i18n;
 
-impl Component for Origin {
-    type Message = ();
-    type Properties = ();
+const ROWS: usize = 4;
+const TREES_PER_ROW: usize = 21;
+const SPACING: f64 = 60.0;
 
-    fn create(ctx: &Context<Self>) -> Self {
-        let handle = ctx
-            .link()
-            .context::<I18nContext>(ctx.link().callback(|_: I18nContext| ()))
-            .map(|(_, h)| h)
-            .expect("I18nContext must be provided");
-        Self(handle)
+/// The orchard from above: tidy rows, and one tree where nobody planted any.
+#[function_component(OrchardPlan)]
+fn orchard_plan() -> Html {
+    let trees = (0..ROWS * TREES_PER_ROW).map(|index| {
+        let x = SPACING * (index % TREES_PER_ROW) as f64;
+        let y = SPACING * ((index / TREES_PER_ROW) as f64 + 0.5);
+        let turn = index * 37 % 45;
+        html! { <use href="#orchard-tree" transform={format!("translate({x} {y}) rotate({turn})")} /> }
+    });
+
+    html! {
+        <svg class="orchard-plan" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><path id="orchard-tree" d={tree_outline(20.0)} /></defs>
+            <g class="orchard-trees">{ for trees }</g>
+            <path class="orchard-seedling" d={tree_outline(13.0)} transform="translate(630 120)" />
+        </svg>
     }
+}
 
-    fn view(&self, _ctx: &Context<Self>) -> Html {
-        html! {
-            <section class="chapter light-section" id="origin">
-                <div class="chapter-grid-two">
-                    <div class="chapter-text-col reveal-left">
-                        <p class="section-label">
-                            <span class="section-number">{"02"}</span>
-                            <span class="section-divider"></span>
-                            <span>{ t!("origin.label") }</span>
-                        </p>
-                        <h2 class="chapter-title">{ t!("origin.title") }</h2>
-                        <p class="drop-cap">{ t!("origin.story") }</p>
-                        <blockquote class="pull-quote">{ t!("origin.quote") }</blockquote>
-                        <p class="signature">{ t!("origin.signature") }</p>
-                    </div>
-                    <figure class="chapter-visual-col orchard-image reveal-scale relative overflow-hidden rounded-2xl shadow-editorial">
-                        <img src="/images/ambrosia-hero.jpg" alt="Fresh red apples harvested together" />
-                        <figcaption>
-                            <strong>{ t!("origin.orchard") }</strong>
-                            <span>{ t!("origin.location") }</span>
-                        </figcaption>
-                    </figure>
-                </div>
-            </section>
-        }
+#[function_component(Origin)]
+pub fn origin() -> Html {
+    use_i18n();
+
+    html! {
+        <section class="chapter origin" id="origin">
+            <figure class="orchard">
+                <OrchardPlan />
+                <figcaption class="wrap">
+                    <strong>{ t!("origin.orchard") }</strong>
+                    <span>{ t!("origin.location") }</span>
+                </figcaption>
+            </figure>
+            <div class="wrap origin-story">
+                <h2 class="chapter-title">{ t!("origin.title") }</h2>
+                <p class="lead">{ t!("origin.story") }</p>
+                <figure class="origin-quote">
+                    <blockquote>{ t!("origin.quote") }</blockquote>
+                    <figcaption>{ t!("origin.signature") }</figcaption>
+                </figure>
+                <img class="origin-photo" src="/images/ambrosia-detail.jpg" alt="" width="1600" height="1067" loading="lazy" />
+            </div>
+        </section>
     }
 }

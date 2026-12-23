@@ -5,18 +5,16 @@ module.exports = {
     extend: {
       colors: {
         ambrosia: {
-          ink: "#14110e",
-          charcoal: "#231c17",
-          gold: "#f0d09a",
-          crimson: "#8e2a24",
-          cream: "#f7f1e6"
+          butter: "var(--butter)",
+          flesh: "var(--flesh)",
+          blush: "var(--blush)",
+          wine: "var(--wine)",
+          leaf: "var(--leaf)",
+          seed: "var(--seed)"
         }
       },
       fontFamily: {
-        editorial: ["Fraunces", "Georgia", "serif"]
-      },
-      boxShadow: {
-        editorial: "0 24px 60px rgba(0, 0, 0, 0.45)"
+        sans: ["var(--font)"]
       }
     }
   },
